@@ -1,0 +1,12 @@
+# Analysis and figure environment (steps 5-8).
+# Versions as used for the reported results.
+numpy==2.5.5
+pandas==3.1.1
+scikit-learn==1.9.1
+scipy==1.18.1
+biopython==1.88
+matplotlib==3.11.2
+
+# Steps 1-4 run inside the AlphaFold 3 container image
+# local/alphafold3:20261207-1540398 and use its bundled
+# alphafold3 and RDKit packages; they are not installed from this file.

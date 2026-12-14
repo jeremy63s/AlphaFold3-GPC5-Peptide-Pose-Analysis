@@ -1,0 +1,43 @@
+{
+  "protocol_version": "pose-hdbscan-v1",
+  "parent_protocol": "pose-main-cluster-v1",
+  "declared": "Declared before any HDBSCAN result was computed; replaces the earlier fixed 5 A average-linkage rule",
+  "distance": "Peptide-Calpha pose RMSD in the common GPC5 frame (inputs/<condition>/pose_rmsd_matrix.csv, the same matrix the 5 A rule used); no realignment",
+  "fit_scope": "One independent fit per registered condition x peptide group, on that group's own submatrix only. Peptide groups and conditions are never pooled.",
+  "row_order": "Registry seed order, then model_idx 0-4. This canonical order defines the primary partition.",
+  "permutation_audit": {
+    "permutations_per_fit": 300,
+    "rng": "numpy default_rng seeded by first 8 hex digits of SHA256('<condition>|<group>')",
+    "report": "fraction of shuffles reproducing the canonical partition, whether it is the modal partition, number of distinct partitions, and min-max of every main-cluster metric under the same selection rule",
+    "used_for_selection": false
+  },
+  "amendments": [
+    "Tied mutual-reachability distances make the HDBSCAN spanning tree order-dependent, so a shuffled refit can move a single boundary model. The single-shuffle equality assertion was replaced with the 300-shuffle audit above. Estimator, parameters, distance, fit scope and selection rule unchanged."
+  ],
+  "estimator": "sklearn.cluster.HDBSCAN",
+  "params": {
+    "metric": "precomputed",
+    "min_cluster_size": 5,
+    "min_samples": null,
+    "cluster_selection_method": "eom",
+    "cluster_selection_epsilon": 0.0,
+    "allow_single_cluster": false,
+    "alpha": 1.0,
+    "max_cluster_size": null
+  },
+  "params_rationale": "scikit-learn defaults (min_samples null = min_cluster_size). min_cluster_size 5 equals the number of samples per seed, so the five nested samples of one seed can form a cluster on their own; interpret together with seed coverage. Not tuned on these data.",
+  "noise": "Label -1 is unclustered noise; it is never a cluster and never selected as the main cluster",
+  "main_cluster_selection": [
+    "most models",
+    "most distinct seeds",
+    "highest mean HDBSCAN membership probability",
+    "lowest HDBSCAN label"
+  ],
+  "no_cluster_case": "If every model is noise, main-cluster metrics are missing and the corresponding counts are 0",
+  "sensitivity_grid": {
+    "purpose": "Supplementary robustness table only; never used to choose the primary parameters or main clusters",
+    "min_cluster_size": [3, 4, 5, 6, 7],
+    "min_samples": [null, 1],
+    "allow_single_cluster": [false, true]
+  }
+}
